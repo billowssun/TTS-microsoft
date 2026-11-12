@@ -1,3 +1,7 @@
+<!-- project-overview:start -->
+> **项目简介**：基于 Azure AI Speech 的文本转语音工具，支持中文及方言音色、在线播放与 WAV 下载，密钥由服务端读取。
+<!-- project-overview:end -->
+
 # 微软语音合成 (Azure TTS)
 
 基于 Azure AI Speech 的文本转语音工具，前端负责输入和播放，服务端 API 负责调用 Azure TTS，避免把订阅密钥暴露到浏览器。
