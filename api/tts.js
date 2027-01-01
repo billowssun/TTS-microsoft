@@ -1,9 +1,15 @@
 const { synthesizeSpeech } = require('../lib/azureTts');
+const { isAllowed } = require('../lib/access');
 
 module.exports = async function handler(req, res) {
     if (req.method !== 'POST') {
         res.setHeader('Allow', 'POST');
         res.status(405).json({ error: 'Method not allowed' });
+        return;
+    }
+
+    if (!isAllowed(req)) {
+        res.status(401).json({ error: '请刷新页面并输入访问密码。' });
         return;
     }
 

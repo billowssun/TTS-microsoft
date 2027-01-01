@@ -7,7 +7,7 @@ if (!fs.existsSync(distDir)) {
     fs.mkdirSync(distDir, { recursive: true });
 }
 
-['index.html', 'style.css', 'script.js'].forEach(function(file) {
+['index.html', 'style.css', 'script.js', 'lock.js'].forEach(function(file) {
     var src = path.join(__dirname, file);
     if (fs.existsSync(src)) {
         fs.copyFileSync(src, path.join(distDir, file));

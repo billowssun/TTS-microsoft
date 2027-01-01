@@ -1,0 +1,52 @@
+(function() {
+    var overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--c-bg)';
+    overlay.innerHTML =
+        '<form class="card" style="width:100%;max-width:360px">' +
+        '<label class="label" for="accessPassword">请输入访问密码</label>' +
+        '<input id="accessPassword" type="password" autocomplete="current-password" style="width:100%;padding:10px 14px;margin-bottom:12px;border:1px solid var(--c-border);border-radius:var(--radius-sm);font-size:1rem">' +
+        '<p id="accessError" role="alert" style="min-height:1.6em;color:#dc2626;font-size:.85rem"></p>' +
+        '<button type="submit" class="btn-synth">进入</button>' +
+        '</form>';
+    document.body.appendChild(overlay);
+
+    var form = overlay.querySelector('form');
+    var input = overlay.querySelector('input');
+    var error = overlay.querySelector('#accessError');
+    var button = overlay.querySelector('button');
+
+    function unlock() {
+        overlay.remove();
+    }
+
+    form.addEventListener('submit', function(event) {
+        event.preventDefault();
+        button.disabled = true;
+        error.textContent = '';
+        fetch('/api/auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password: input.value })
+        }).then(function(response) {
+            if (response.ok) {
+                unlock();
+                return;
+            }
+            error.textContent = response.status === 401 ? '密码不正确' : '暂时无法验证，请稍后再试';
+            input.select();
+        }).catch(function() {
+            error.textContent = '网络异常，请重试';
+        }).then(function() {
+            button.disabled = false;
+        });
+    });
+
+    fetch('/api/auth').then(function(response) {
+        // 404 表示本地 server.js，没有密码锁
+        if (response.ok || response.status === 404) {
+            unlock();
+        } else {
+            input.focus();
+        }
+    }).catch(function() {});
+})();
