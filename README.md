@@ -1,16 +1,19 @@
 <!-- project-overview:start -->
-> **项目简介**：基于 Azure AI Speech 的文本转语音工具，支持中文及方言音色、在线播放与 WAV 下载，密钥由服务端读取。
+> **项目简介**：基于 Azure AI Speech 的文本转语音工具，支持中文及方言音色、情绪与语速选择、在线播放与 MP3 下载，音频由微软直接传到浏览器。
 <!-- project-overview:end -->
 
 # 微软语音合成 (Azure TTS)
 
-基于 Azure AI Speech 的文本转语音工具，前端负责输入和播放，服务端 API 负责调用 Azure TTS，避免把订阅密钥暴露到浏览器。
+基于 Azure AI Speech 的文本转语音工具，输对访问密码后，服务端只发一张 10 分钟有效的临时令牌，浏览器拿着它直连微软合成。订阅密钥不会出现在浏览器里，音频也不占用 Vercel 流量。
 
 ## 功能
 
 - 文本转语音合成，支持 Azure Neural TTS / Dragon HD / Flash 音色
-- 63 种中文、方言、粤语、吴语、台式国语等音色
-- 在线预览与 WAV 下载
+- 中文、方言、粤语、吴语、台式国语等音色，列表每天从微软自动更新
+- 按音色显示可用的情绪；可调语速（微软的 HD 和 Omni 音色不支持）
+- 长文本自动分段合成，再拼成一个文件
+- 在线预览与 MP3 下载
+- 访问密码锁
 - Azure 订阅密钥只保存在服务端环境变量中
 
 ## 部署到 Vercel
@@ -19,9 +22,14 @@
 2. 在 Vercel 项目 Settings -> Environment Variables 中添加：
    - `SPEECH_KEY`：Azure 语音服务 API 密钥
    - `SPEECH_REGION`：Azure 区域，例如 `southeastasia`
+   - `APP_ACCESS_PASSWORD`：访问密码，不填则所有人都进不去
 3. 部署后打开页面即可使用。
 
-`vercel.json` 会执行 `npm run build`，静态文件输出到 `dist`，`api/tts.js` 作为服务端函数处理语音合成请求。
+`vercel.json` 会执行 `npm run build`，静态文件输出到 `dist`。服务端函数有三个：
+
+- `api/auth.js`：验证访问密码
+- `api/token.js`：用密钥换临时令牌
+- `api/tts.js`：备用线路，只在浏览器连不上微软时代为合成
 
 ## 本地使用
 
@@ -35,7 +43,7 @@ npm start
 
 然后访问 `http://localhost:3000`。
 
-直接双击打开 `index.html` 无法调用 `/api/tts`，因此不会完成语音合成。
+本地运行没有密码锁。直接双击打开 `index.html` 拿不到临时令牌，因此不会完成语音合成。
 
 ## Azure 服务配置建议
 

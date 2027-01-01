@@ -17,6 +17,8 @@
 
     function unlock() {
         overlay.remove();
+        window.ttsUnlocked = true;
+        document.dispatchEvent(new Event('tts-unlocked'));
     }
 
     form.addEventListener('submit', function(event) {

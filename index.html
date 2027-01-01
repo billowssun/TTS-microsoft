@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>微软语音合成 - Azure TTS</title>
-    <meta name="description" content="基于微软 Azure 认知服务的文本转语音工具，支持 63 种中文音色">
+    <meta name="description" content="基于微软 Azure 认知服务的文本转语音工具，支持中文、方言、粤语等音色">
     <meta name="keywords" content="微软,Azure,语音合成,TTS,文本转语音,Azure认知服务,Neural TTS">
     <meta name="theme-color" content="#2563eb">
     <meta property="og:title" content="微软语音合成 - Azure TTS">
@@ -24,7 +24,7 @@
         </svg>
         <div class="header-text">
             <h1>微软语音合成</h1>
-            <p class="header-sub">Azure Neural TTS · 63 种中文音色 · Dragon HD Omni</p>
+            <p class="header-sub">Azure Neural TTS · 中文音色自动更新 · Dragon HD Omni</p>
         </div>
     </header>
 
@@ -35,7 +35,33 @@
                 <div class="select-wrap">
                     <select id="voiceName"></select>
                 </div>
-                <span class="voice-count">共 63 种</span>
+                <span id="voiceCount" class="voice-count"></span>
+            </div>
+
+            <div class="option-row">
+                <div>
+                    <label for="styleName" class="label">情绪</label>
+                    <div class="select-wrap">
+                        <select id="styleName"></select>
+                    </div>
+                </div>
+                <div>
+                    <label for="rate" class="label">语速</label>
+                    <div class="select-wrap">
+                        <select id="rate">
+                            <option value="0.7">0.7 倍</option>
+                            <option value="0.8">0.8 倍</option>
+                            <option value="0.9">0.9 倍</option>
+                            <option value="1" selected>正常</option>
+                            <option value="1.1">1.1 倍</option>
+                            <option value="1.2">1.2 倍</option>
+                            <option value="1.3">1.3 倍</option>
+                            <option value="1.5">1.5 倍</option>
+                            <option value="2">2 倍</option>
+                        </select>
+                    </div>
+                </div>
+                <p id="optionHint" class="option-hint"></p>
             </div>
 
             <div class="text-row">
@@ -66,6 +92,7 @@
                     <span>音频预览</span>
                 </div>
                 <audio id="audioPlayer" controls></audio>
+                <p id="audioInfo" class="audio-info"></p>
             </div>
             <div class="action-row">
                 <button id="downloadButton" class="btn-download">
@@ -74,7 +101,7 @@
                         <polyline points="7 10 12 15 17 10"/>
                         <line x1="12" y1="15" x2="12" y2="3"/>
                     </svg>
-                    下载 WAV
+                    下载 MP3
                 </button>
             </div>
         </div>

@@ -1,7 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { synthesizeSpeech } = require('./lib/azureTts');
+const { issueToken, synthesizeSpeech } = require('./lib/azureTts');
 
 const PORT = Number(process.env.PORT || 3000);
 const PUBLIC_DIR = __dirname;
@@ -55,18 +55,22 @@ async function handleTts(req, res) {
 
     try {
         var body = await readJson(req);
-        var result = await synthesizeSpeech(body);
+        var audio = await synthesizeSpeech(body);
         res.writeHead(200, {
-            'Content-Type': 'audio/wav',
-            'Cache-Control': 'no-store',
-            'X-Azure-Request-Id': result.requestId || ''
+            'Content-Type': 'audio/mpeg',
+            'Cache-Control': 'no-store'
         });
-        res.end(result.audio);
+        res.end(audio);
     } catch (error) {
-        sendJson(res, error.statusCode || 500, {
-            error: error.message || '语音合成失败。',
-            requestId: error.requestId || undefined
-        });
+        sendJson(res, error.statusCode || 500, { error: error.message || '语音合成失败。' });
+    }
+}
+
+async function handleToken(res) {
+    try {
+        sendJson(res, 200, await issueToken());
+    } catch (error) {
+        sendJson(res, error.statusCode || 502, { error: error.message || '获取临时令牌失败。' });
     }
 }
 
@@ -96,8 +100,13 @@ function serveStatic(req, res) {
 }
 
 http.createServer(function(req, res) {
-    if ((req.url || '').split('?')[0] === '/api/tts') {
+    var urlPath = (req.url || '').split('?')[0];
+    if (urlPath === '/api/tts') {
         handleTts(req, res);
+        return;
+    }
+    if (urlPath === '/api/token') {
+        handleToken(res);
         return;
     }
     serveStatic(req, res);

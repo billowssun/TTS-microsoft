@@ -140,6 +140,36 @@ body {
     vertical-align: middle;
 }
 
+/* Style and rate */
+.option-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 16px;
+    margin-bottom: 24px;
+}
+
+.option-row .select-wrap {
+    display: block;
+    min-width: 0;
+    margin-top: 0;
+}
+
+.select-wrap select:disabled {
+    color: var(--c-text-light);
+    cursor: not-allowed;
+}
+
+.option-hint {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: var(--c-text-muted);
+}
+
+.option-hint:empty {
+    display: none;
+}
+
 optgroup {
     font-weight: 600;
     color: var(--c-primary);
@@ -287,6 +317,12 @@ textarea::placeholder {
 
 audio {
     width: 100%;
+}
+
+.audio-info {
+    margin-top: 8px;
+    font-size: 0.78rem;
+    color: var(--c-text-muted);
 }
 
 /* Download button */
