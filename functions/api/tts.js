@@ -48,7 +48,9 @@ export async function onRequest({ request, env }) {
             // 没合成出来微软不收字数，退回去；次数不退，防止反复试错
             if (quota) await quota.refund();
             const detail = await response.text().catch(() => '');
-            const status = response.status === 429 ? 429 : (response.status < 500 ? 400 : 502);
+            // 401 和 403 是密钥或区域填错了，不是访客的问题
+            const keyProblem = response.status === 401 || response.status === 403;
+            const status = keyProblem ? 403 : response.status === 429 ? 429 : (response.status < 500 ? 400 : 502);
             return json(status, { error: detail || ('Azure TTS 请求失败，HTTP ' + response.status) });
         }
         // 音频边收边发，不在内存里攒整段
