@@ -219,11 +219,11 @@
     }
 
     function fetchVoices() {
-        return getToken().then(function(access) {
+        return (window.ttsTrial ? fetch('/api/voices') : getToken().then(function(access) {
             return fetch('https://' + access.region + '.tts.speech.microsoft.com/cognitiveservices/voices/list', {
                 headers: { Authorization: 'Bearer ' + access.token }
             });
-        }).then(function(response) {
+        })).then(function(response) {
             if (!response.ok) throw new Error('HTTP ' + response.status);
             return response.json();
         }).then(function(list) {
@@ -297,6 +297,12 @@
             '<voice name="' + escapeXml(options.voice) + '">' + content + '</voice></speak>';
     }
 
+    // 和微软的计费方式一致：一个汉字算 2 个
+    function unitsOf(text) {
+        var han = text.match(/\p{Script=Han}/gu);
+        return Array.from(text).length + (han ? han.length : 0);
+    }
+
     function lastCut(text, pattern, from) {
         var cut = 0;
         text.replace(pattern, function(match, offset) {
@@ -362,6 +368,12 @@
             body: JSON.stringify({ ssml: ssml })
         }).then(function(response) {
             if (response.status === 401) throw httpError('locked', '请刷新页面，重新输入访问密码');
+            if (response.status === 429) {
+                return response.json().catch(function() { return {}; }).then(function(data) {
+                    if (data.limit) throw httpError('locked', data.error);
+                    return readAudio(response);
+                });
+            }
             return readAudio(response);
         });
     }
@@ -398,7 +410,7 @@
         });
         if (!segments.length) return Promise.reject(new Error('没有可以朗读的文字'));
 
-        var route = { direct: true };
+        var route = { direct: !window.ttsTrial };
         var next = 0;
         var done = 0;
         var failed = false;
@@ -446,6 +458,10 @@
         var outputCard = document.getElementById('outputCard');
         var textInput = document.getElementById('text');
         var charCount = document.getElementById('charCount');
+
+        var trialNote = document.getElementById('trialNote');
+        var trialText = document.getElementById('trialText');
+        var trialUnlock = document.getElementById('trialUnlock');
 
         var stylesById = {};
         var audioUrl = null;
@@ -507,11 +523,34 @@
             });
         }
 
-        if (window.ttsUnlocked) {
-            refreshVoices();
-        } else {
-            document.addEventListener('tts-unlocked', refreshVoices);
+        // 免费字数：微软把一个汉字算 2 个字符，页面上折算成汉字显示
+        function showTrial() {
+            var trial = window.ttsTrial;
+            trialNote.hidden = !trial;
+            if (!trial) return;
+            trialText.textContent = trial.left > 1 ?
+                '今天还能免费生成约 ' + Math.floor(trial.left / 2) + ' 个汉字，零点恢复。' :
+                '今天的免费字数用完了，明天零点恢复。';
         }
+
+        function onUnlock() {
+            showTrial();
+            refreshVoices();
+        }
+
+        function refreshTrial() {
+            if (!window.ttsTrial) return;
+            fetch('/api/auth').then(function(response) { return response.json(); }).then(function(data) {
+                if (window.ttsTrial && data.public) {
+                    window.ttsTrial.left = data.left;
+                    showTrial();
+                }
+            }).catch(function() {});
+        }
+
+        trialUnlock.addEventListener('click', function() { window.ttsTrial.ask(); });
+        document.addEventListener('tts-unlocked', onUnlock);
+        if (window.ttsUnlocked) onUnlock();
 
         voiceSelect.addEventListener('change', updateOptions);
         rateSelect.addEventListener('change', updateOptions);
@@ -531,6 +570,10 @@
             }
             if (text.length > MAX_TEXT) {
                 alert('文本过长，请控制在 10000 字以内');
+                return;
+            }
+            if (window.ttsTrial && unitsOf(text) > window.ttsTrial.left) {
+                alert('这段文字超出了今天剩下的免费字数，缩短一些再试。');
                 return;
             }
 
@@ -556,7 +599,7 @@
                 audioName = (text.slice(0, 10).replace(/[\\/:*?"<>|\s]+/g, ' ').trim() || '语音合成') + '.mp3';
                 audioPlayer.src = audioUrl;
                 audioInfo.textContent = 'MP3 · ' + (result.blob.size / 1024 / 1024).toFixed(1) + ' MB · ' +
-                    (result.direct ? '直连微软' : '直连没成功，这次走了 Vercel 备用线路');
+                    (result.direct ? '直连微软' : '经网站转发');
                 outputCard.style.display = 'block';
             }).catch(function(error) {
                 console.error('合成失败:', error);
@@ -565,6 +608,7 @@
                 synthesizeBtn.disabled = false;
                 btnText.textContent = '生成音频';
                 btnSpinner.style.display = 'none';
+                refreshTrial();
             });
         });
 

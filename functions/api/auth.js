@@ -1,9 +1,13 @@
-import { json, methodNotAllowed, isAllowed, checkPassword, buildCookie } from '../../lib/pages.mjs';
+import { json, methodNotAllowed, isAllowed, checkPassword, buildCookie, publicDb, LIMITS, APP } from '../../lib/pages.mjs';
+import { remaining } from '../../lib/quota.mjs';
 
 export async function onRequest({ request, env }) {
     if (request.method === 'GET') {
-        const ok = await isAllowed(request, env);
-        return json(ok ? 200 : 401, { ok });
+        if (await isAllowed(request, env)) return json(200, { ok: true });
+        const db = publicDb(env);
+        if (!db) return json(401, { ok: false });
+        const left = await remaining(request, db, APP, LIMITS).catch(() => null);
+        return left === null ? json(401, { ok: false }) : json(200, { ok: true, public: true, left, limit: LIMITS.personUnits });
     }
     if (request.method !== 'POST') return methodNotAllowed('GET, POST');
 

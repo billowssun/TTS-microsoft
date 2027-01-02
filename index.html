@@ -10,7 +10,7 @@
     <meta name="theme-color" content="#2563eb">
     <meta property="og:title" content="微软语音合成 - Azure TTS">
     <meta property="og:description" content="基于微软 Azure 认知服务的文本转语音工具">
-    <link rel="icon" href="https://www.microsoft.com/favicon.ico">
+    <link rel="icon" href="/favicon.svg">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -70,6 +70,7 @@
                 <div class="char-row">
                     <span id="charCount" class="char-count">0 字</span>
                 </div>
+                <p id="trialNote" class="option-hint" hidden><span id="trialText"></span> <button type="button" id="trialUnlock" style="border:0;background:none;padding:0;font:inherit;color:var(--c-primary,#2563eb);text-decoration:underline;cursor:pointer">输入密码不限量</button></p>
             </div>
 
             <button id="synthesizeButton" class="btn-synth" disabled>
@@ -108,7 +109,7 @@
     </main>
 
     <footer class="footer">
-        <span>Powered by Azure Cognitive Services · southeastasia · Free F0</span>
+        <span>语音由微软 Azure 生成</span>
     </footer>
 </div>
 

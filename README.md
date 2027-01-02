@@ -57,3 +57,11 @@ npm start
 - 原生 HTML / CSS / JavaScript
 - Node.js 服务端 API
 - Azure AI Speech TTS REST API
+
+## Cloudflare Pages 上的限量保护
+
+不输密码也能用，但按字数限量：每段最多 4000、每人每天 8000、全站每天 16000 计费字符（一个汉字算 2 个），到量自动停，北京时间零点恢复。数字在 `lib/pages.mjs` 的 `LIMITS` 里改。
+
+- 需要绑定 D1 数据库 `LIMITS_DB`，并设置变量 `PUBLIC_MODE=on`；缺一个就只认密码，不会变成公开接口。
+- 密钥 `SPEECH_KEY` 和 `APP_ACCESS_PASSWORD` 只填在 Cloudflare 后台；区域不是 southeastasia 时再填 `SPEECH_REGION`。
+- 输入密码后不限量，音频由浏览器直连微软。
